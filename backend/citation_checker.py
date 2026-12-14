@@ -38,6 +38,9 @@ def check_citations(answer, legal_provisions):
     (Source 4, Schedule 2)
     (Source 5, Appendix)
 
+    Multiple citations are supported:
+    (Source 3, Section 10; Source 1, Rule 13)
+
     This checks citation references, not whether each source
     substantively supports every claim.
     """
@@ -66,24 +69,60 @@ def check_citations(answer, legal_provisions):
             errors.append(message)
             seen_errors.add(message)
 
-    pattern = re.compile(
-        r"\(Source\s+(\d+)\s*,\s*([^)]+)\)",
-        re.IGNORECASE
-    )
+    # Extract parenthesized citation groups.
+    groups = re.findall(r"\(([^()]*)\)", answer)
 
-    matches = pattern.findall(answer)
+    citation_parts = []
 
-    if not matches:
+    for group in groups:
+        # Split multiple citations inside the same parentheses.
+        parts = group.split(";")
+
+        for part in parts:
+            part = part.strip()
+
+            if re.match(r"Source\s+\d+", part, re.IGNORECASE):
+                citation_parts.append(part)
+
+    if not citation_parts:
         return {
             "valid": False,
             "errors": ["No verifiable source citations found."],
             "validated_citations": []
         }
 
-    for source_id_text, cited_reference in matches:
+    for cited_reference in citation_parts:
 
-        source_id = int(source_id_text)
-        cited_reference = cited_reference.strip()
+        # Match Section, Rule, or Schedule citations.
+        citation_match = re.fullmatch(
+            r"Source\s+(\d+)\s*,\s*"
+            r"(Section|Rule|Schedule)\s+(.+)",
+            cited_reference,
+            re.IGNORECASE
+        )
+
+        # Match standalone Appendix citations.
+        appendix_match = re.fullmatch(
+            r"Source\s+(\d+)\s*,\s*Appendix",
+            cited_reference,
+            re.IGNORECASE
+        )
+
+        if citation_match:
+            source_id = int(citation_match.group(1))
+            cited_type = citation_match.group(2).capitalize()
+            cited_number = citation_match.group(3).strip()
+
+        elif appendix_match:
+            source_id = int(appendix_match.group(1))
+            cited_type = "Appendix"
+            cited_number = "Appendix"
+
+        else:
+            add_error(
+                f"Invalid citation format: {cited_reference}"
+            )
+            continue
 
         if not (1 <= source_id <= len(legal_provisions)):
             add_error(
@@ -99,41 +138,8 @@ def check_citations(answer, legal_provisions):
 
         actual_type = get_provision_type(provision)
 
-        # Appendix is a standalone citation type.
-        if actual_type == "Appendix":
-            citation_match = re.fullmatch(
-                r"Appendix",
-                cited_reference,
-                re.IGNORECASE
-            )
-
-            cited_number = "Appendix"
-            cited_type = "Appendix"
-
-        else:
-            citation_match = re.fullmatch(
-                r"(Section|Rule|Schedule)\s+(.+)",
-                cited_reference,
-                re.IGNORECASE
-            )
-
-            if not citation_match:
-                add_error(
-                    f"Invalid citation format: {cited_reference}"
-                )
-                continue
-
-            cited_type = citation_match.group(1).capitalize()
-            cited_number = citation_match.group(2).strip()
-
-        if not citation_match:
-            add_error(
-                f"Invalid citation format: {cited_reference}"
-            )
-            continue
-
         # For schedules, the stored identifier is "Schedule 2",
-        # while the citation number is simply "2".
+        # while the citation may use only "2".
         if actual_type == "Schedule":
             expected_number = re.sub(
                 r"^Schedule\s+",
@@ -168,6 +174,7 @@ def check_citations(answer, legal_provisions):
             actual_type
         )
 
+        # Avoid duplicate validated citations.
         if citation_key in seen_citations:
             continue
 

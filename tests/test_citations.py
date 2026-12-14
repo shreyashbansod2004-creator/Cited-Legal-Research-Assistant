@@ -1,6 +1,7 @@
 
 from backend.citation_checker import check_citations, get_provision_type
 
+
 def make_source(document_title, provision_number, start_page=1):
     return {
         "document_title": document_title,
@@ -122,11 +123,27 @@ def test_appendix_citation():
     assert result["valid"] is True
     assert result["validated_citations"][0]["provision_number"] == "Appendix"
     assert result["validated_citations"][0]["provision_type"] == "Appendix"
+
+
 def test_provision_type_classification():
     assert get_provision_type(make_source("Digital Personal Data Protection Act, 2023", "8")) == "Section"
-
     assert get_provision_type(make_source("Digital Personal Data Protection Rules, 2025", "6")) == "Rule"
-
     assert get_provision_type(make_source("Digital Personal Data Protection Rules, 2025", "Schedule 2")) == "Schedule"
-
     assert get_provision_type(make_source("Information Technology Rules, 2021", "Appendix")) == "Appendix"
+
+
+def test_multiple_sources_in_one_parenthesis():
+    answer = (
+        "Significant Data Fiduciaries have additional obligations. "
+        "(Source 3, Section 10; Source 1, Rule 13)"
+    )
+
+    result = check_citations(answer, [
+        make_source("Digital Personal Data Protection Rules, 2025", "13"),
+        make_source("Digital Personal Data Protection Act, 2023", "10"),
+        make_source("Digital Personal Data Protection Act, 2023", "10")
+    ])
+
+    assert result["valid"] is True
+    assert len(result["validated_citations"]) == 2
+    assert len(result["errors"]) == 0
