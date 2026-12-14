@@ -1,0 +1,45 @@
+
+# Python virtual environment and cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated databases
+*.db
+*.sqlite
+*.sqlite3
+data/database/*
+!data/database/.gitkeep
+data/database/backups/
+
+# Temporary backups
+*.backup
+*.bak
+*.before_*
+*.threads_backup
+*.frontend_backup
+*_backup.py
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+git status
+# Accidental temporary files
+`
+document.getElementById(id)
+git
+item.classList.remove(selected))
+minimum_similarity
+{
+# Backup data
+data/processed_backup/

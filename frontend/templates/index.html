@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+    <title>Cited Legal Research Assistant</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-shell">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">CL</div>
+                <div>
+                    <h2>Legal Research</h2>
+                    <span>INDIAN LAW ASSISTANT</span>
+                </div>
+            </div>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="navigation">
+                <button class="nav-item active" data-view="research" id="researchNav">
+                    <span class="nav-icon">⌕</span>
+                    Research
+                </button>
+                <button class="nav-item" data-view="library" id="libraryNav">
+                    <span class="nav-icon">▤</span>
+                    Legal Library
+                </button>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-label">YOUR CORPUS</div>
+
+            <div class="corpus-info">
+                <div class="corpus-icon">▣</div>
+                <div>
+                    <strong id="sidebarDocumentCount">Loading...</strong>
+                    <span>Legal documents</span>
+                </div>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <!-- Research history -->
+            <div class="research-history">
+                <div class="research-history-heading">
+                    <div class="sidebar-label">RESEARCH HISTORY</div>
+                    <button type="button"
+                            id="newThreadButton"
+                            class="new-thread-button"
+                            title="Start a new research thread"
+                            aria-label="Start a new research thread">
+                        + New
+                    </button>
+                </div>
+
+                <div id="threadList" class="thread-list">
+                    <div class="loading-state">
+                        Your research threads will appear here.
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator"></div>
+                <span>Research system</span>
+                <strong>Online</strong>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">WORKSPACE /</span>
+                    <span id="currentPageName">Research</span>
+                </div>
+                <div class="topbar-right">
+                    <span class="system-status">
+                        <span class="status-dot"></span>
+                        API Connected
+                    </span>
+                </div>
+            </header>
+
+            <section class="view active" id="researchView">
+
+                <div class="page-heading">
+                    <div class="eyebrow">INDIAN LEGAL RESEARCH</div>
+                    <h1>Research with confidence.</h1>
+                    <p>
+                        Ask questions about Indian IT and data protection law.
+                        Receive answers grounded in your legal document corpus.
+                    </p>
+                </div>
+
+                <div class="research-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="card-icon">✦</span>
+                            <strong>Legal Research Assistant</strong>
+                        </div>
+                        <span class="ai-label">AI POWERED</span>
+                    </div>
+
+                    <form id="researchForm">
+                        <label for="question">
+                            What would you like to research?
+                        </label>
+                        <textarea
+                            id="question"
+                            name="question"
+                            rows="5"
+                            maxlength="500"
+                            placeholder="Example: What are the responsibilities of a company collecting personal data under the DPDP Act?"
+                            required
+                        ></textarea>
+                        <div class="form-footer">
+                            <span>Answers are limited to available legal sources.</span>
+                            <button type="submit" id="askButton">
+                                <span>Ask legal question</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="research-notice">
+                    <strong>Research note</strong>
+                    <p>
+                        AI-generated responses are informational research assistance,
+                        not legal advice. Always verify the original legislation,
+                        amendments, commencement status and applicable rules.
+                    </p>
+                </div>
+
+                <section class="answer-section hidden" id="answerSection">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">RESEARCH OUTPUT</span>
+                            <h2>Research answer</h2>
+                        </div>
+                        <button type="button" id="printResearchNoteButton" class="print-research-note-button" title="Print this research thread">
+                            Print Research Note
+                        </button>
+                    </div>
+                    <div class="answer-card">
+                        <div id="answerStatus" class="answer-status"></div>
+                        <div id="answerText" class="answer-text"></div>
+                        <div class="source-heading">
+                            <h3>Sources used</h3>
+                        </div>
+                        <div id="answerSources"></div>
+                        <div id="pinnedProvisionsSection" class="pinned-provisions-section" hidden>
+                            <div class="source-heading">
+                                <h3>Pinned legal provisions</h3>
+                            </div>
+                            <div id="pinnedProvisions"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="quick-access">
+                    <div>
+                        <span class="eyebrow">EXPLORE THE CORPUS</span>
+                        <h2>Browse your legal documents</h2>
+                        <p>
+                            Open legislation and rules directly from the document library.
+                        </p>
+                    </div>
+                    <button class="secondary-button" data-view="library">
+                        Open legal library →
+                    </button>
+                </div>
+            </section>
+
+            <section class="view hidden" id="libraryView">
+
+                <div class="page-heading">
+                    <div class="eyebrow">LEGAL KNOWLEDGE BASE</div>
+                    <h1>Legal document library.</h1>
+                    <p>
+                        Browse legislation, rules, schedules and individual provisions.
+                        Select a provision to read its complete extracted text.
+                    </p>
+                </div>
+
+                <div class="library-summary">
+                    <div class="summary-card">
+                        <span class="summary-icon">▤</span>
+                        <div>
+                            <strong id="libraryDocumentCount">—</strong>
+                            <span>Documents</span>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-icon">§</span>
+                        <div>
+                            <strong id="libraryProvisionCount">—</strong>
+                            <span>Provisions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="library-layout">
+
+                    <section class="library-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Documents</h2>
+                                <span>Browse the legal corpus</span>
+                            </div>
+                            <span class="panel-count" id="documentPanelCount">0</span>
+                        </div>
+
+                        <div class="library-search">
+                            <span>⌕</span>
+                            <input
+                                type="search"
+                                id="librarySearch"
+                                placeholder="Search documents or provisions..."
+                                aria-label="Search legal library"
+                            >
+                        </div>
+
+                        <div id="documentTree" class="document-tree">
+                            <div class="loading-state">
+                                Loading legal documents...
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="document-viewer">
+                        <div id="emptyViewer" class="empty-viewer">
+                            <div class="empty-viewer-icon">§</div>
+                            <h2>Select a legal provision</h2>
+                            <p>
+                                Choose a document from the left panel,
+                                expand its provisions and select one to
+                                display the complete legal text here.
+                            </p>
+                        </div>
+
+                        <div id="provisionViewer" class="hidden">
+                            <div class="viewer-toolbar">
+                                <span class="eyebrow">LEGAL PROVISION</span>
+                                <span id="viewerSourceType" class="source-type"></span>
+                            </div>
+
+                            <div class="viewer-heading">
+                                <h2 id="viewerTitle"></h2>
+                                <p id="viewerDocument"></p>
+                            </div>
+
+                            <div class="viewer-metadata">
+                                <div>
+                                    <span>PROVISION</span>
+                                    <strong id="viewerNumber"></strong>
+                                </div>
+                                <div>
+                                    <span>PAGE</span>
+                                    <strong id="viewerPages"></strong>
+                                </div>
+                            </div>
+
+                            <div class="legal-text-container">
+                                <div class="legal-text-label">
+                                    OFFICIAL EXTRACTED TEXT
+                                </div>
+                                <div id="viewerLegalText" class="legal-text"></div>
+                            </div>
+
+                            <div class="viewer-footer">
+                                <span>
+                                    Extracted from the project's legal document corpus.
+                                </span>
+                                <button id="copyProvisionButton"
+                                        class="secondary-button">
+                                    Copy legal text
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+            <div id="notification"
+                 class="notification hidden"
+                 role="status"
+                 aria-live="polite"></div>
+
+            <footer class="app-footer">
+                <span>Cited Legal Research Assistant</span>
+                <span>Indian IT & Data Protection Law</span>
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/print-notes.js"></script>
+</body>
+</html>

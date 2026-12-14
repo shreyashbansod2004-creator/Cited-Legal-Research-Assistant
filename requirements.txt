@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pymupdf
+pydantic
+python-multipart
+jinja2
+pytest
+python-dotenv
+groq
+fastembed
+numpy
+httpx
