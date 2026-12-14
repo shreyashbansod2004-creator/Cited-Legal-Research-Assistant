@@ -65,8 +65,11 @@ Cited-Legal-Research-Assistant/
 │       └── js/
 │
 ├── data/
-│   ├── processed/
+│   ├── processed/        # Processed legal-document records
 │   └── database/
+│
+├── install.bat           # Creates the environment and prepares the database
+├── run.bat               # Starts the local application
 │
 ├── scripts/
 │   ├── create_database.py
@@ -104,92 +107,74 @@ The project includes processed legal provisions from:
 
 The application uses processed JSON records stored in `data/processed/` to populate its database.
 
-## Installation
+## Installation Guide (Windows)
+
+The application runs locally on your Windows computer; no hosted demo is required. The included batch files prepare and launch the application.
 
 ### Requirements
 
-- Python 3.10 or later.
-- pip.
-- A Groq API key for AI-generated answers.
-- Internet access for installing dependencies and downloading the embedding model on first use.
+- Windows.
+- Python 3.10 or later, with Python available on `PATH`.
+- Internet access to install Python dependencies and download the embedding model on first use.
+- A Groq API key for AI-generated answers. Basic legal document browsing does not require the key.
 
-### 1. Clone the repository
+### 1. Download and extract the project
 
-```bash
-git clone YOUR_REPOSITORY_URL
-cd Cited-Legal-Research-Assistant
-```
+1. Open the [public GitHub repository](https://github.com/shreyashbansod2004-creator/Cited-Legal-Research-Assistant).
+2. Select **Code** → **Download ZIP**.
+3. Extract the downloaded ZIP file.
+4. Open the extracted `Cited-Legal-Research-Assistant` project folder. The `install.bat` and `run.bat` files should be visible in this folder.
 
-Replace `YOUR_REPOSITORY_URL` with the actual repository URL.
+### 2. Install the application
 
-### 2. Create a virtual environment
+Double-click `install.bat` and wait for it to finish. On a fresh installation, it creates a Python virtual environment, installs the dependencies, creates `.env` from `.env.example` if `.env` does not already exist, initializes the database, imports the legal documents, and generates search embeddings. The embedding model may need to download the first time.
 
-Windows:
+If a database already exists, the installer reuses it and skips database initialization, document import, and embedding generation to protect existing data. The installer displays an error and pauses if a step fails; resolve the displayed issue and run `install.bat` again.
 
-```cmd
-python -m venv .venv
-.venv\Scripts\activate
-```
+### 3. Add your Groq API key
 
-### 3. Install dependencies
+> **Required for AI-generated answers:** Create and save your key before launching the application. You can still browse and search legal documents without a Groq key.
 
-```cmd
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+1. [Sign in to Groq Console](https://console.groq.com/) or create a Groq account.
+2. Open the [Groq API Keys page](https://console.groq.com/keys).
+3. Create a new API key and copy it.
+4. In the project folder, open the `.env` file created by `install.bat` in a text editor.
+5. Set `GROQ_API_KEY` to your actual key, keeping the `APP_ENV` line:
 
-### 4. Configure environment variables
+   ```text
+   APP_ENV=development
+   GROQ_API_KEY=paste_your_actual_groq_api_key_here
+   ```
 
-```cmd
-copy .env.example .env
-```
+6. Replace `paste_your_actual_groq_api_key_here` with the key you copied, then save `.env` before launching the application.
 
-Open `.env` and add your Groq API key:
+**Keep your API key private:**
 
-```text
-APP_ENV=development
-GROQ_API_KEY=your_groq_api_key
-```
+- Never publish your API key.
+- Never commit your `.env` file.
+- Never share screenshots that show your API key.
+- `.env.example` is only a template; put your key in `.env`, not in `.env.example`.
 
-Do not commit `.env` or publish API keys.
+The repository's `.gitignore` excludes `.env` so secrets are not accidentally committed. Do not remove that protection.
 
-### 5. Initialize the database
+### 4. Launch the application
 
-Run these commands in the project root, in this exact order:
+Double-click `run.bat`. It starts the application at `http://127.0.0.1:8000` and attempts to open the app in your browser. Keep the command window open while using the application; press **Ctrl+C** in that window to stop the server.
 
-```cmd
-python scripts/create_database.py
-python scripts/import_documents.py
-python scripts/create_embeddings.py
-```
+If the browser does not open automatically, visit [http://127.0.0.1:8000/app](http://127.0.0.1:8000/app).
 
-These commands:
+Other local endpoints:
 
-1. Create the database tables.
-2. Import processed legal documents and rebuild the full-text search index.
-3. Generate and store semantic embeddings.
+- API documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
-The embedding model may be downloaded during its first execution.
+### Troubleshooting
 
-**Important:** The document import script replaces provisions for configured documents. Use this sequence for a fresh database, not as a routine command against a database containing research history and pinned provisions.
-
-### 6. Start the application
-
-```cmd
-python -m uvicorn backend.main:app --reload
-```
-
-Open the application:
-
-http://127.0.0.1:8000/app
-
-API documentation:
-
-http://127.0.0.1:8000/docs
-
-Health check:
-
-http://127.0.0.1:8000/health
+- **“Python is not recognized”:** Install Python 3.10 or later and enable the option to add Python to `PATH` during installation. Reopen the project folder (or restart the terminal) and try `install.bat` again.
+- **Installation errors:** Check the error shown in the installer window and confirm you have an internet connection. If dependency installation or embedding-model download was interrupted, resolve the connection or reported issue and run `install.bat` again. Ensure you are running it from the extracted project folder.
+- **Missing or invalid Groq API key:** Confirm that `.env` is in the project folder, that `GROQ_API_KEY` contains the key you created (without placeholder text), and that the file was saved. Close and restart the application after updating it. Basic document browsing does not need this key.
+- **Port 8000 is already in use:** Stop the other application using port 8000, or close another running instance of this app, then run `run.bat` again. The included launcher uses port 8000.
+- **Application does not open:** Keep the `run.bat` window open and check it for startup errors. If the browser did not open, navigate to [http://127.0.0.1:8000/app](http://127.0.0.1:8000/app) manually. If installation was not completed, run `install.bat` first.
 
 ## How It Works
 
@@ -218,7 +203,7 @@ python evaluation/run_evaluation.py
 
 The latest recorded evaluation result was:
 
-- 40/40 tests passed.
+- 40/40 evaluation cases passed.
 - Answerable retrieval: 32/32.
 - Unsupported-question rejection: 8/8.
 
@@ -230,7 +215,7 @@ The evaluation measures retrieval and unsupported-question rejection. It does no
 pytest tests/ -q
 ```
 
-The latest recorded test result was 27 passed.
+The latest known automated test result was **37 passed**.
 
 ## Limitations
 
