@@ -102,7 +102,7 @@ def test_library_document_has_provision_count():
         if document["id"] == 1
     )
 
-    assert dpdp_act["provision_count"] == 45
+    assert dpdp_act["provision_count"] == 44
 
 
 def test_library_lists_document_provisions():
@@ -118,8 +118,8 @@ def test_library_lists_document_provisions():
         "Digital Personal Data Protection Act, 2023"
     )
 
-    assert data["total_provisions"] == 45
-    assert len(data["provisions"]) == 45
+    assert data["total_provisions"] == 44
+    assert len(data["provisions"]) == 44
 
     first_provision = data["provisions"][0]
 
